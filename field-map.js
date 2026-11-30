@@ -26,17 +26,29 @@ function drawFieldMap(canvas, sites, keySite) {
     ink.lineJoin = ink.lineCap = 'round';
     ink.stroke();
   }
-  function label(text, px, py, tilt = 0, size = 22) {
+  const pencil = '#44372b';
+  const red = '#863529';
+  function sketch(points, width = 2.5) {
+    line(points,pencil,width);
+  }
+  function oval(cx, cy, rx, ry) {
+    ink.beginPath();
+    ink.ellipse(cx,cy,rx,ry,.04,0,Math.PI*2);
+    ink.strokeStyle = pencil;
+    ink.lineWidth = 2.4;
+    ink.stroke();
+  }
+  function icon(px, py, tilt, draw) {
     ink.save();
     ink.translate(px,py);
     ink.rotate(tilt);
-    ink.fillStyle = '#312a24';
-    ink.font = `${size}px "Yu Mincho", "Hiragino Mincho ProN", serif`;
-    ink.fillText(text,0,0);
+    draw();
     ink.restore();
   }
-  label('林道の見取り図',25,42,-.064,28);
-  label('北 ↑',679,40,.05,20);
+  icon(692,41,.06,() => {
+    sketch([[0,17],[0,-15],[-6,-4],[0,-15],[6,-4]]);
+    sketch([[-9,8],[8,8]],1.3);
+  });
   for (const side of [-1,1]) {
     const sx=x(side*2.5);
     line([[sx,y(-49)],[sx+2,y(-17)],[sx-1,y(14)],[sx+1,y(42)],[sx,y(54)]],'#4e4332');
@@ -48,24 +60,51 @@ function drawFieldMap(canvas, sites, keySite) {
       line([[px-6,py+5],[px,py-6],[px+6,py+5],[px-6,py+5],[px,py+4],[px,py+9]],'#6f765453',1.4);
     }
   }
-  line([[x(-3),y(-79.6)],[x(3),y(-79.6)]],'#813629',4);
-  label('鉄格子・PC',417,62,.017);
-  label('トンネル',416,125,-.03,19);
+  line([[x(-3),y(-79.6)],[x(3),y(-79.6)]],red,4);
+  icon(427,51,.02,() => {
+    sketch([[-14,13],[-13,-12],[14,-12],[13,13],[-14,13]]);
+    for (const bar of [-7,0,7]) sketch([[bar,-11],[bar,12]],1.6);
+  });
+  icon(426,126,-.05,() => {
+    sketch([[-20,12],[-20,0],[-16,-10],[-6,-17],[5,-17],[15,-10],[20,1],[20,12],[-20,12]]);
+    sketch([[-12,12],[-12,1],[-7,-7],[6,-7],[12,1],[12,12]],1.7);
+  });
   const marks = [
-    ['廃車・レバー',-154,24,-.03],
-    ['井戸・ボタン',22,0,.045],
-    ['作業跡・基板',-171,-7,-.027],
-    ['作業箱・配線',25,6,.025]
+    {dx:-45,dy:27,tilt:-.06, draw() {
+      sketch([[-24,6],[-24,-2],[-12,-5],[-5,-14],[12,-13],[20,-4],[26,-2],[25,6],[-24,6]]);
+      oval(-13,7,5,5); oval(15,7,5,5);
+      sketch([[-6,-7],[9,-7]],1.4);
+    }},
+    {dx:43,dy:1,tilt:.04, draw() {
+      oval(0,-2,18,6);
+      sketch([[-18,-2],[-18,11],[-8,16],[9,16],[18,11],[18,-2]]);
+      sketch([[-14,-5],[-14,-20],[14,-20],[14,-5]]);
+      sketch([[2,-19],[2,-7]],1.5);
+    }},
+    {dx:-49,dy:-5,tilt:-.10, draw() {
+      sketch([[-19,-13],[19,-12],[18,13],[-18,12],[-19,-13]]);
+      sketch([[-6,-6],[6,-6],[6,6],[-6,6],[-6,-6]]);
+      for (const py of [-4,0,4]) {
+        sketch([[-15,py],[-6,py]],1.3);
+        sketch([[6,py],[15,py]],1.3);
+      }
+    }},
+    {dx:45,dy:8,tilt:.07, draw() {
+      sketch([[-23,-5],[-17,-13],[15,-14],[23,-5],[22,13],[-22,13],[-23,-5],[23,-5]]);
+      sketch([[-4,-5],[-4,2],[4,2],[4,-5]],1.6);
+    }}
   ];
   sites.forEach((site,i) => {
     const px=x(site.x), py=y(site.z);
-    line([[px-7,py-7],[px+7,py+7]],'#863529',3);
-    line([[px+6,py-7],[px-7,py+8]],'#863529',2.7);
-    const [text,dx,dy,tilt]=marks[i];
-    label(text,px+dx,py+dy,tilt,21);
+    line([[px-7,py-7],[px+7,py+7]],red,3);
+    line([[px+6,py-7],[px-7,py+8]],red,2.7);
+    const {dx,dy,tilt,draw}=marks[i];
+    icon(px+dx,py+dy,tilt,draw);
   });
   const kx=x(keySite.x), ky=y(keySite.z);
-  line([[kx,ky],[kx-32,ky-39],[kx-89,ky-38]],'#813629',2);
-  label('鍵は車の脇',kx-155,ky-44,-.03,19);
-  label('道路',x(0)-17,y(57),.03,17);
+  line([[kx,ky],[kx-32,ky-39],[kx-68,ky-38]],red,2);
+  icon(kx-88,ky-39,-.12,() => {
+    oval(-9,0,8,7);
+    sketch([[-1,0],[16,0],[16,6],[11,6],[11,2],[6,2],[6,6]]);
+  });
 }
