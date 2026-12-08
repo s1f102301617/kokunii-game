@@ -108,3 +108,58 @@ function drawFieldMap(canvas, sites, keySite) {
     sketch([[-1,0],[16,0],[16,6],[11,6],[11,2],[6,2],[6,6]]);
   });
 }
+
+function drawInventoryIcons(container, map) {
+  const drawings = [
+    ctx => {
+      ctx.fillRect(20,43,39,9);
+      ctx.fillRect(35,22,7,25);
+      ctx.fillStyle = '#a35449';
+      ctx.beginPath(); ctx.arc(38,18,10,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    },
+    ctx => {
+      ctx.fillRect(23,32,33,17);
+      ctx.fillStyle = '#996847';
+      ctx.beginPath(); ctx.ellipse(40,31,19,10,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(38,29,9,4,0,0,Math.PI*2); ctx.stroke();
+    },
+    ctx => {
+      ctx.fillStyle = '#58664c';
+      ctx.fillRect(17,15,46,37); ctx.strokeRect(17,15,46,37);
+      ctx.fillStyle = '#292c26';
+      ctx.fillRect(32,25,16,13);
+      ctx.strokeStyle = '#b9a16e';
+      for (const y of [25,31,37]) {
+        ctx.beginPath(); ctx.moveTo(22,y); ctx.lineTo(32,y);
+        ctx.moveTo(48,y); ctx.lineTo(58,y+4); ctx.stroke();
+      }
+    },
+    ctx => {
+      for (const [offset, color] of [[0,'#985950'],[6,'#b39b62'],[12,'#718373']]) {
+        ctx.strokeStyle = color;
+        ctx.beginPath(); ctx.moveTo(19,20+offset);
+        ctx.bezierCurveTo(58,9+offset,21,54+offset,61,41+offset); ctx.stroke();
+      }
+      ctx.fillRect(13,17,10,18); ctx.fillRect(57,38,10,18);
+    },
+    ctx => {
+      ctx.strokeStyle = '#b49b62'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(26,35,10,0,Math.PI*2);
+      ctx.moveTo(36,35); ctx.lineTo(64,35); ctx.lineTo(64,43);
+      ctx.moveTo(55,35); ctx.lineTo(55,40); ctx.stroke();
+    },
+    ctx => {
+      ctx.drawImage(map,9,16,62,36);
+      ctx.strokeRect(9,16,62,36);
+    }
+  ];
+  container.querySelectorAll('canvas').forEach((canvas,index) => {
+    const ctx = canvas.getContext('2d');
+    ctx.translate(40,34); ctx.rotate(index % 2 ? .09 : -.09); ctx.translate(-40,-34);
+    ctx.fillStyle = '#9f9276';
+    ctx.strokeStyle = '#514b3a';
+    ctx.lineWidth = 2;
+    ctx.lineJoin = ctx.lineCap = 'round';
+    drawings[index](ctx);
+  });
+}

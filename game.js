@@ -264,6 +264,7 @@ function boot() {
     let enemyObstacles = pursuitObstacles(barriers, colls);
     const mapCanvas = el('field-map');
     drawFieldMap(mapCanvas, partZones, keySite);
+    drawInventoryIcons(el('inventory-items'), mapCanvas);
     const paperMaterial = new THREE.MeshStandardMaterial({
       map:new THREE.CanvasTexture(mapCanvas), roughness:.94,
       emissive:0x52412b, emissiveIntensity:.42
@@ -370,9 +371,13 @@ function boot() {
       chaseAudio.level(0);
       inventoryOpen = showInventory === true;
       if (inventoryOpen) {
-        el('inventory-count').textContent = `アケコン部品 ${pCnt} / 4`;
-        el('inventory-key').hidden = !hasKey;
-        el('inventory-map').hidden = !hasMap;
+        const items = el('inventory-items');
+        items.querySelectorAll('[data-item]').forEach((slot,index) => {
+          const obtained = index < partZones.length ? !parts.some(item => item.userData.site === partZones[index]) : hasKey;
+          slot.classList.toggle('obtained', obtained);
+          slot.setAttribute('aria-label', slot.dataset.item + (obtained ? '、入手済み' : '、未入手'));
+        });
+        el('inventory-map').disabled = !hasMap;
         el('inventory-screen').style.display = 'grid';
         el('inventory-close').focus();
       } else {
@@ -441,7 +446,7 @@ function boot() {
     el('inventory-map').addEventListener('click', event => {
       mapCanvas.hidden = !mapCanvas.hidden;
       event.currentTarget.setAttribute('aria-expanded', String(!mapCanvas.hidden));
-      event.currentTarget.textContent = mapCanvas.hidden ? '手描きの地図を広げる' : '手描きの地図をたたむ';
+      event.currentTarget.setAttribute('aria-label', mapCanvas.hidden ? '手描きの地図を広げる' : '手描きの地図をたたむ');
     });
     document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 
