@@ -207,3 +207,13 @@ body[data-threat="true"] .view-effects { background: radial-gradient(ellipse at 
   .inventory-panel:has(#field-map:not([hidden])) #inventory-items { grid-template-columns: repeat(3,minmax(0,1fr)); }
   #field-map:not([hidden]) { grid-column: 2; grid-row: 1 / span 5; max-height: 84dvh; }
 }
+
+#nearby-action.map-pickup {
+  color: #f2dba8;
+  font-weight: 700;
+  background: radial-gradient(ellipse, #1a120ce8, transparent 77%);
+}
+#nearby-action.map-pickup::before {
+  content: "◇";
+  margin-right: .55em;
+}

@@ -217,7 +217,7 @@ function boot() {
     barriers.push({ minX: -5, maxX: 5, minZ: 64.9, maxZ: 65.1 });
     const gate = buildTerminalGate(scene);
     barriers.push(gate.wall);
-    const mapSite = { x: 3.35, z: -77.9 };
+    const mapSite = { x: 2.05, z: -77.9 };
     const keySite = { x: -22, z: 17.3 };
 
 
@@ -266,10 +266,17 @@ function boot() {
     drawFieldMap(mapCanvas, partZones, keySite);
     drawInventoryIcons(el('inventory-items'), mapCanvas);
     const paperMaterial = new THREE.MeshStandardMaterial({
-      map:new THREE.CanvasTexture(mapCanvas), roughness:.94,
-      emissive:0x52412b, emissiveIntensity:.42
+      map:new THREE.CanvasTexture(mapCanvas), roughness:.94, alphaTest:.45,
+      emissive:0x8e7850, emissiveIntensity:.36
     });
-    const mapPaper = addM(new THREE.PlaneGeometry(.64,.37),paperMaterial,mapSite.x,.047,mapSite.z,-Math.PI/2);
+    const paperShape = new THREE.PlaneGeometry(.93,.54,4,4);
+    const paperVertices = paperShape.attributes.position;
+    for (let i=0; i<paperVertices.count; i++) {
+      const edge = Math.max(0,(paperVertices.getX(i)-.18)/.285);
+      paperVertices.setZ(i,.085*edge**2);
+    }
+    paperShape.computeVertexNormals();
+    const mapPaper = addM(paperShape,paperMaterial,mapSite.x,.06,mapSite.z,-Math.PI/2);
     mapPaper.rotation.z = -.23;
     const keyMetal = new THREE.MeshStandardMaterial({
       color:0xad9660, metalness:.44, roughness:.57, emissive:0x533b1e, emissiveIntensity:.43
@@ -559,7 +566,7 @@ function boot() {
       return Math.hypot(camera.position.x - x, camera.position.z - z);
     }
     function nearbyAction() {
-      if (!hasMap && distanceTo(mapSite.x,mapSite.z) < 1.4) return { kind:'map', label:'手描きの地図を拾う' };
+      if (!hasMap && camera.position.z > gate.z && distanceTo(mapSite.x,mapSite.z) < 2.25) return { kind:'map', label:'手描きの地図を拾う' };
       if (!hasKey && distanceTo(keySite.x,keySite.z) < 1.2) return { kind:'key', label:'鉄格子の鍵を拾う' };
       if (gateOpeningAt === null && camera.position.z > gate.z && distanceTo(gate.x,gate.z) < 1.6) {
         return { kind:'gate', label:hasKey ? '鍵で鉄格子を開ける' : '鉄格子を調べる' };
@@ -590,6 +597,7 @@ function boot() {
     function updateNearbyAction() {
       const action = nearbyAction();
       actionButton.hidden = !action;
+      actionButton.classList.toggle('map-pickup', action?.kind === 'map');
       if (!action) return;
       const label = touchDevice ? action.label : 'E　' + action.label;
       if (actionButton.textContent !== label) actionButton.textContent = label;

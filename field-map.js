@@ -7,11 +7,39 @@ function drawFieldMap(canvas, sites, keySite) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 4294967296;
   };
-  ink.fillStyle = '#cab994';
+  ink.clearRect(0,0,760,440);
+  ink.save();
+  ink.beginPath();
+  ink.moveTo(7,11);
+  for (const [px,py] of [[158,3],[247,8],[376,5],[524,1],[632,7],[694,4],[697,16],[709,9],[717,23],[753,38],[759,116],[750,192],[758,299],[751,392],[741,433],[643,438],[572,431],[475,439],[337,434],[297,439],[291,427],[279,437],[172,434],[89,438],[24,427],[9,399],[3,285],[11,177],[2,95]]) {
+    ink.lineTo(px,py);
+  }
+  ink.closePath();
+  ink.clip();
+  const paper = ink.createLinearGradient(0,0,700,440);
+  paper.addColorStop(0,'#9d8662');
+  paper.addColorStop(.32,'#c9b78e');
+  paper.addColorStop(.71,'#bba67e');
+  paper.addColorStop(1,'#8d7452');
+  ink.fillStyle = paper;
   ink.fillRect(0,0,760,440);
   for (let i=0; i<8500; i++) {
     ink.fillStyle = i%3 ? '#61492910' : '#fff7cf18';
     ink.fillRect(noise()*760,noise()*440,1+noise()*4,1+noise()*2);
+  }
+  for (const [cx,cy,radius] of [[43,40,140],[705,126,115],[714,410,112],[136,425,105],[487,271,62]]) {
+    const stain = ink.createRadialGradient(cx,cy,4,cx,cy,radius);
+    stain.addColorStop(0,'#36291d95');
+    stain.addColorStop(.55,'#54432b42');
+    stain.addColorStop(.78,'#5b442c55');
+    stain.addColorStop(1,'#523b2200');
+    ink.fillStyle = stain;
+    ink.fillRect(cx-radius,cy-radius,radius*2,radius*2);
+  }
+  for (let i=0; i<620; i++) {
+    const px=652+noise()*122, py=325+noise()*130;
+    ink.fillStyle = i%4 ? '#45332231' : '#582e274b';
+    ink.fillRect(px,py,1+noise()*3,1+noise()*3);
   }
   ink.strokeStyle = '#7b654628';
   ink.beginPath(); ink.moveTo(248,0); ink.lineTo(252,440);
@@ -26,7 +54,9 @@ function drawFieldMap(canvas, sites, keySite) {
     ink.lineJoin = ink.lineCap = 'round';
     ink.stroke();
   }
-  const pencil = '#44372b';
+  line([[245,0],[249,156],[247,216],[252,322],[250,440]],'#e8d5ab65',2.4);
+  line([[0,217],[234,216],[479,220],[760,217]],'#3b291c42',1.6);
+  const pencil = '#30271e';
   const red = '#863529';
   function sketch(points, width = 2.5) {
     line(points,pencil,width);
@@ -107,6 +137,7 @@ function drawFieldMap(canvas, sites, keySite) {
     oval(-9,0,8,7);
     sketch([[-1,0],[16,0],[16,6],[11,6],[11,2],[6,2],[6,6]]);
   });
+  ink.restore();
 }
 
 function drawInventoryIcons(container, map) {
